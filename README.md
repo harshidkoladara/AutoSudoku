@@ -22,6 +22,58 @@ This project offers two interface configurations:
 
 ---
 
+## How It Works (Execution Pipeline)
+
+The solver uses a pipeline combining traditional computer vision and deep learning:
+
+```mermaid
+graph TD
+    A[Input Frame / Image] --> B[Adaptive Thresholding & Blur]
+    B --> C[Find Contours & Extract Biggest Quad]
+    C --> D[Perspective Warp to Flat 450x450 Square]
+    D --> E[Split into 81 Individual Cell Boxes]
+    E --> F[CNN Digit Prediction model.predict]
+    F --> G[Backtracking Sudoku Solver Engine]
+    G --> H[Draw Solved Digits back on Warp Plane]
+    H --> I[Inverse Perspective Warp back to Original Image]
+    I --> J[Output Solved Image Overlay]
+```
+
+### Detailed Pipeline Steps:
+1. **Preprocessing (`utlis.py -> preProcess`)**:
+   - Converts the frame to grayscale.
+   - Applies Gaussian Blur to reduce background noise.
+   - Executes Adaptive Thresholding to separate grid line structures from background details.
+2. **Grid Isolation (`utlis.py -> biggestContour` & `reorder`)**:
+   - Locates all contours using outer boundaries.
+   - Identifies the contour with the largest surface area (the outer Sudoku board box).
+   - Reorders the four corner points to map top-left, top-right, bottom-left, and bottom-right corners consistently.
+3. **Warp Transformation**:
+   - Applies perspective projection (`cv2.getPerspectiveTransform` and `cv2.warpPerspective`) to flatten the skewed board layout into a square dimensions matrix ($450 \times 450$).
+4. **Digit OCR Segmentation (`utlis.py -> splitBoxes` & `getPredection`)**:
+   - Divides the flat grid evenly into 81 subset boxes ($50 \times 50$ pixels).
+   - Trims boundary margins off each cell box to remove residual grid borders.
+   - Resizes each cropped number to $28 \times 28$ pixels (MNIST format), scales pixel values to $[0, 1]$, and feeds them to the CNN prediction model (`myModel.h5`).
+5. **Backtracking Solver Algorithm (`sudukoSolver.py`)**:
+   - Converts prediction classes into a $9 \times 9$ nested matrix representing the puzzle board.
+   - Employs a recursive backtracking algorithm: iterates empty cells, attempts to insert valid integers (checking constraints across rows, columns, and $3 \times 3$ sub-squares), and backtracks on dead-ends until the board resolves.
+6. **Recomposition Overlay**:
+   - Renders resolved digits onto a transparent overlay canvas.
+   - Warps the canvas using the inverse transformation matrix to match the original photo perspective.
+   - Superimposes the text layer onto the input frame using weighted transparency (`cv2.addWeighted`).
+
+---
+
+## Technology Stack & Libraries
+
+- **Languages**: Python 3.8+
+- **Computer Vision**: OpenCV (`opencv-python`)
+- **Machine Learning**: TensorFlow (Keras API) for CNN model evaluation, Numpy for mathematical matrix operations
+- **Desktop Front-end**: Tkinter (Standard Library GUI), SQLite3 (local credentials DB), Pillow (`PIL`) for Tkinter image processing
+- **Web Front-end**: Django Web Framework, Javascript (HTML5 Canvas & mediaDevices WebRTC APIs for browser video streaming), Bootstrap & jQuery (legacy UI layout)
+
+---
+
 ## Core Architecture
 
 ```
