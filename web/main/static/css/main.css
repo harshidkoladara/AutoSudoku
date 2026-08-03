@@ -1,0 +1,365 @@
+/* ******************************************************************************CSS RESET ********************************************************************/
+
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+}
+/* HTML5 display-role reset for older browsers */
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section {
+  display: block;
+}
+body {
+  line-height: 1;
+}
+ol,
+ul {
+  list-style: none;
+}
+blockquote,
+q {
+  quotes: none;
+}
+blockquote:before,
+blockquote:after,
+q:before,
+q:after {
+  content: "";
+  content: none;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* ***************************************************************************CSS RESET END********************************************************************/
+
+/* FONTS */
+@font-face {
+  font-family: Poppins-Regular;
+  src: url("../fonts/poppins/Poppins-Regular.ttf");
+}
+
+@font-face {
+  font-family: Poppins-Medium;
+  src: url("../fonts/poppins/Poppins-Medium.ttf");
+}
+
+@font-face {
+  font-family: Poppins-Bold;
+  src: url("../fonts/poppins/Poppins-Bold.ttf");
+}
+
+@font-face {
+  font-family: Poppins-SemiBold;
+  src: url("../fonts/poppins/Poppins-SemiBold.ttf");
+}
+
+@font-face {
+  font-family: BebasNeue-Bold;
+  src: url("../fonts/customFont/BebasNeue-Bold.ttf");
+}
+
+@font-face {
+  font-family: Capriola-Regular;
+  src: url("../fonts/customFont/Capriola-Regular.ttf");
+}
+
+/* ***************************************************************************GENERIC********************************************************************/
+
+* {
+  margin: 0px;
+  padding: 0px;
+  box-sizing: border-box;
+  color: #fff;
+}
+
+body,
+html {
+  height: 100%;
+  font-family: Poppins-Regular, sans-serif;
+}
+
+body {
+  background: black;
+  color: #fff;
+}
+
+/* ***************************************************************************GENERIC END********************************************************************/
+
+/* ***************************************************************************NAVBAR********************************************************************/
+
+.bg-dark,
+.navbar-dark {
+  background-color: black !important;
+}
+
+.navbar-bottom-border {
+  border-bottom: 2px solid #fff;
+  border-image: linear-gradient(45deg, rgb(0, 143, 104), rgb(250, 224, 66)) 1;
+}
+/* ***************************************************************************NAVBAR END********************************************************************/
+
+/* ***************************************************************************DROP DOWN********************************************************************/
+
+.form-select {
+  display: block;
+  margin: 50px auto 0 auto;
+  width: fit-content;
+}
+option {
+  color: black;
+}
+/* ***************************************************************************DROP DOWN END********************************************************************/
+
+#spinner {
+  display: none;
+  position: fixed;
+  left: 45%;
+  top: 45%;
+  width: 100px;
+  height: 100px;
+  z-index: 9999;
+}
+
+#container-cam {
+  display: block;
+}
+
+#container-result {
+  display: none;
+}
+/* ***************************************************************************CAMERA FEED********************************************************************/
+
+.camera-feed video,
+.camera-feed img {
+  display: block;
+  max-width: 50%;
+  max-height: auto;
+  margin: 30px auto 0 auto;
+  border: 2px solid #fff;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  background-image: linear-gradient(rgb(0, 143, 104), rgb(250, 224, 66)),
+    linear-gradient(rgb(0, 143, 104), rgb(250, 224, 66));
+  background-origin: border-box;
+  background-clip: content-box, border-box;
+  /* transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg); 
+  -moz-transform: rotateY(180deg); */
+}
+
+.camera-feed button {
+  position: relative;
+  display: block;
+  top: -60px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#back-button {
+  position: relative;
+  top: 0;
+  margin-top: 30px;
+}
+
+#left-arrow,
+#right-arrow {
+  position: absolute;
+  top: 50%;
+}
+
+#left-arrow {
+  left: 25%;
+}
+#right-arrow {
+  right: 25%;
+}
+
+.fa-arrow-left {
+  padding: 10px;
+  cursor: pointer;
+  color: rgb(0, 143, 104);
+}
+
+.fa-arrow-right {
+  padding: 10px;
+  cursor: pointer;
+  color: rgb(250, 224, 66);
+}
+/* ***************************************************************************CAMERA FEED END********************************************************************/
+
+/* ***************************************************************************MEDIA QUARIES*******************************************************************/
+
+@media screen and (max-width: 420px) {
+  .camera-feed video,
+  .camera-feed img {
+    max-width: 100%;
+  }
+
+  #spinner {
+    left: 40%;
+  }
+
+  #left-arrow,
+  #right-arrow {
+    top: 70%;
+  }
+}
+
+@media (min-width: 421px) and (max-width: 660px) {
+  .camera-feed video,
+  .camera-feed img {
+    max-width: 80%;
+  }
+
+  #spinner {
+    left: 40%;
+  }
+
+  #left-arrow,
+  #right-arrow {
+    top: 80%;
+  }
+}
+
+@media (min-width: 661px) and (max-width: 720px) {
+  .camera-feed video,
+  .camera-feed img {
+    max-width: 80%;
+  }
+
+  #spinner {
+    left: 40%;
+  }
+
+  #left-arrow,
+  #right-arrow {
+    top: 80%;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 980px) {
+  .camera-feed video,
+  .camera-feed img {
+    max-width: 80%;
+  }
+
+  #spinner {
+    left: 40%;
+  }
+
+  #left-arrow,
+  #right-arrow {
+    top: 80%;
+  }
+}
+
+@media (min-width: 981px) and (max-width: 1024px) {
+  .camera-feed video,
+  .camera-feed img {
+    max-width: 80%;
+  }
+
+  #spinner {
+    left: 40%;
+  }
+
+  #left-arrow,
+  #right-arrow {
+    top: 85%;
+  }
+}

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    {% load static %}
+    <title>Auto Sudoku</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!--===============================================================================================-->
+
+    <script src="{% static 'vendor/jquery/jquery-3.2.1.min.js' %}"></script>
+
+    <!--===============================================================================================-->
+    <link rel="icon" type="image/png" href="{% static 'images/images.png' %}" />
+    <!--===============================================================================================-->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}"
+    />
+    <!--===============================================================================================-->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{% static 'fonts/font-awesome-4.7.0/css/font-awesome.min.css' %}"
+    />
+    <!--===============================================================================================-->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{% static 'fonts/Linearicons-Free-v1.0.0/icon-font.min.css' %}"
+    />
+    <!--===============================================================================================-->
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{% static 'vendor/animsition/css/animsition.min.css' %}"
+    />
+    <!--===============================================================================================-->
+    <link rel="stylesheet" type="text/css" href="{% static 'css/main.css' %}" />
+    <!--===============================================================================================-->
+  </head>
+
+  <main>
+    <body>
+      <nav class="navbar navbar-dark bg-dark navbar-bottom-border">
+        <div class="container-fluid">
+          <a class="navbar-brand" href="#">
+            <img
+              href="{% static 'images/images.png' %}"
+              alt=""
+              width="30"
+              height="auto"
+              class="d-inline-block align-text-top"
+            />
+            Auto Sudoku
+          </a>
+        </div>
+      </nav>
+
+      <div id="spinner" class="spinner-border text-light" role="status">
+        <span class="sr-only">Loading...</span>
+      </div>
+
+      <div class="container" id="container-cam">
+        <div class="camera-select">
+          <select
+            id="videoSource"
+            class="form-select"
+            aria-label="Default select example"
+          ></select>
+        </div>
+
+        <div class="camera-feed">
+          <form id="form-click-button" enctype="multipart/form-data">
+            {% csrf_token %}
+            <img
+              class="screenshot-image d-none"
+              alt=""
+              id="snaped-image"
+              hidden
+            />
+            <video id="video" autoplay></video>
+
+            <canvas id="canvas" height="420" width="640" hidden></canvas>
+          </form>
+          <button type="button" id="snap-image" class="btn btn-light">
+            Click
+          </button>
+        </div>
+      </div>
+
+      <div class="container" id="container-result">
+        <div class="camera-feed">
+          <button type="button" id="back-button" class="btn btn-light">
+            Back
+          </button>
+          <span id="left-arrow"
+            ><i class="fa fa-arrow-left" aria-hidden="true"></i
+          ></span>
+          <span id="right-arrow"
+            ><i class="fa fa-arrow-right" aria-hidden="true"></i
+          ></span>
+          <img src="" id="result-image" />
+        </div>
+      </div>
+    </body>
+  </main>
+
+  <script src="{% static 'js/main.js' %}"></script>
+
+  <script>
+    const video = document.querySelector("video");
+    const cameraOptions = document.querySelector("select#videoSource");
+    const screenshot = document.querySelector("#snap-image");
+    const screenshotImage = document.querySelector("#snaped-image");
+    const getCameraSelection = async () => {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter(
+        (device) => device.kind === "videoinput"
+      );
+      videoDevices.map((device) => {
+        var option = document.createElement("option");
+        option.value = device.deviceId;
+        option.text = device.label || "camera " + (i + 1);
+        cameraOptions.appendChild(option);
+      });
+    };
+
+    getCameraSelection();
+
+    const play = () => {
+      if ("mediaDevices" in navigator && navigator.mediaDevices.getUserMedia) {
+        startStream();
+      }
+    };
+
+    const startStream = async () => {
+      if (window.stream) {
+        window.stream.getTracks().forEach((track) => {
+          track.stop();
+        });
+      }
+      const videoSource = cameraOptions.value;
+      const constraints = {
+        video: { deviceId: videoSource ? { exact: videoSource } : undefined },
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      handleStream(stream);
+    };
+
+    const handleStream = (stream) => {
+      // console.log(stream);
+      window.stream = stream;
+      video.srcObject = stream;
+    };
+
+    play();
+
+    cameraOptions.onchange = () => {
+      startStream();
+    };
+
+    const doScreenshot = () => {
+      document.querySelector("#container-cam").style.display = "none";
+      document.querySelector("#spinner").style.display = "block";
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      screenshotImage.src = canvas.toDataURL("image/webp");
+      screenshotImage.classList.remove("d-none");
+      const dataURL = canvas.toDataURL();
+      if (window.stream) {
+        window.stream.getTracks().forEach((track) => {
+          track.stop();
+        });
+      }
+      $.ajax({
+        type: "POST",
+        url: "/snap_image/",
+        datatype: "json",
+        data: {
+          image: dataURL,
+          csrfmiddlewaretoken: $("input[name=csrfmiddlewaretoken]").val(),
+        },
+        success: function (data) {
+          data = JSON.parse(data);
+          document.querySelector("#spinner").style.display = "none";
+          document.querySelector("#container-result").style.display = "block";
+          var img = document.querySelector("#result-image");
+          var x = "{% static 'images/qwsol.jpg' %}";
+          x = x.replace("qw", data);
+          img.src = x;
+        },
+      });
+    };
+    screenshot.onclick = doScreenshot;
+
+    document
+      .querySelector("#back-button")
+      .addEventListener("click", function (e) {
+        e.preventDefault();
+        document.querySelector("#container-result").style.display = "none";
+        document.querySelector("#container-cam").style.display = "block";
+        play();
+      });
+
+    document
+      .querySelector("#left-arrow")
+      .addEventListener("click", function (e) {
+        e.preventDefault();
+        var imgResult = document.querySelector("#result-image");
+        if (imgResult.src.search("sol") != -1) {
+          imgResult.src = imgResult.src.replace("sol", "result");
+        } else {
+          imgResult.src = imgResult.src.replace("result", "sol");
+        }
+      });
+
+    document
+      .querySelector("#right-arrow")
+      .addEventListener("click", function (e) {
+        e.preventDefault();
+        var imgResult = document.querySelector("#result-image");
+        if (imgResult.src.search("sol") != -1) {
+          imgResult.src = imgResult.src.replace("sol", "result");
+        } else {
+          imgResult.src = imgResult.src.replace("result", "sol");
+        }
+      });
+  </script>
+</html>
